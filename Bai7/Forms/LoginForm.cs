@@ -6,6 +6,9 @@ namespace Bai7
 {
     public partial class LoginForm : Form
     {
+        private CancellationTokenSource? _loginCancellation;
+        private bool _isClosing;
+
         public LoginForm()
         {
             InitializeComponent();
@@ -24,6 +27,11 @@ namespace Bai7
 
         private async void loginButton_Click(object? sender, EventArgs e)
         {
+            if (_isClosing)
+            {
+                return;
+            }
+
             var username = usernameTextBox.Text.Trim();
             var password = passwordTextBox.Text;
 
@@ -37,13 +45,21 @@ namespace Bai7
             registerButton.Enabled = false;
             statusLabel.Text = "Đang đăng nhập...";
             UseWaitCursor = true;
+            using var cancellation = new CancellationTokenSource();
+            _loginCancellation = cancellation;
 
             try
             {
-                await AuthService.LoginAsync(username, password);
+                await AuthService.LoginAsync(username, password, cancellation.Token);
+                if (_isClosing)
+                {
+                    AuthService.Logout();
+                    return;
+                }
+
                 Hide();
 
-                using var mainForm = new MainForm();
+                using var mainForm = new MainForm(null, username, false);
                 var result = mainForm.ShowDialog(this);
                 if (result == DialogResult.Retry)
                 {
@@ -74,15 +90,31 @@ namespace Bai7
             {
                 statusLabel.Text = exception.Message;
             }
+            catch (OperationCanceledException) when (_isClosing)
+            {
+                AuthService.Logout();
+            }
             finally
             {
-                if (!IsDisposed)
+                if (ReferenceEquals(_loginCancellation, cancellation))
+                {
+                    _loginCancellation = null;
+                }
+
+                if (!IsDisposed && !_isClosing)
                 {
                     loginButton.Enabled = true;
                     registerButton.Enabled = true;
                     UseWaitCursor = false;
                 }
             }
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            _isClosing = true;
+            _loginCancellation?.Cancel();
+            base.OnFormClosing(e);
         }
     }
 }

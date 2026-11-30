@@ -3,13 +3,6 @@ namespace Bai7
     partial class RegisterForm
     {
         private System.ComponentModel.IContainer components = null;
-        private Label titleLabel;
-        private Label usernameLabel;
-        private TextBox usernameTextBox;
-        private Label passwordLabel;
-        private TextBox passwordTextBox;
-        private Button registerButton;
-        private Label statusLabel;
 
         protected override void Dispose(bool disposing)
         {
@@ -115,5 +108,13 @@ namespace Bai7
             ResumeLayout(false);
             PerformLayout();
         }
+
+        private Label titleLabel;
+        private Label usernameLabel;
+        private TextBox usernameTextBox;
+        private Label passwordLabel;
+        private TextBox passwordTextBox;
+        private Button registerButton;
+        private Label statusLabel;
     }
 }

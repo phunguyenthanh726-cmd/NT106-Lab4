@@ -49,11 +49,21 @@ public static class AuthService
     public static async Task<JsonElement> GetCurrentUserAsync(CancellationToken cancellationToken = default)
     {
         var session = _session ?? throw new InvalidOperationException("Bạn chưa đăng nhập.");
-        var responseJson = await ApiClient.GetAsync(
-            "/api/v1/user/me",
-            session.AccessToken,
-            session.TokenType,
-            cancellationToken);
+        string responseJson;
+        try
+        {
+            responseJson = await ApiClient.GetAsync(
+                "/api/v1/user/me",
+                session.AccessToken,
+                session.TokenType,
+                cancellationToken);
+        }
+        catch (HttpRequestException exception)
+            when (exception.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+        {
+            Logout();
+            throw;
+        }
 
         using var document = JsonDocument.Parse(responseJson);
         return document.RootElement.Clone();
