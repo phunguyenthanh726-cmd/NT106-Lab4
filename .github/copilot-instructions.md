@@ -2,10 +2,9 @@
 
 - Môn học: NT106 – Lập trình mạng căn bản, UIT.
 - Bài thực hành: Lab 4 – Bài 7 – Hôm nay ăn gì? (phiên bản 4).
-- Solution: Lab04.
-- Project: Bai07.
-- Dự án được xây dựng từ đầu, không có source code kế thừa từ Lab 2 hoặc Lab 3.
-- Mục tiêu: hoàn thành bài thực hành đúng yêu cầu, đồng thời giúp sinh viên hiểu kiến thức lập trình mạng.
+- Solution: Lab04; WinForms Client: Bai7; Backend: Bai7.Api.
+- Giảng viên cho phép tự xây dựng API thay thế vì API chính thức gặp sự cố.
+- Chỉ làm Bài 7; không triển khai các bài 1–6.
 
 # Functional Requirements
 
@@ -21,16 +20,12 @@
 
 # Technical Requirements
 
-- Sử dụng C# Windows Forms.
-- Giữ nguyên phiên bản .NET hiện tại của project.
-- Sử dụng Web API được cung cấp tại https://nt106.uitiot.vn/docs.
-- Sử dụng HttpClient để giao tiếp HTTP/HTTPS.
-- Sử dụng System.Text.Json để xử lý JSON.
-- Sử dụng async/await cho các thao tác gọi mạng.
-- Sử dụng access token và Authorization Header theo tài liệu API.
-- Không xây dựng TCP Server, Web Server hoặc database riêng.
-- Không thực hiện các bài 1–6 của Lab 4.
-- Không giả định endpoint, request body, response schema hoặc HTTP method khi chưa xác minh tài liệu API.
+- Client dùng C# Windows Forms, HttpClient, System.Text.Json và async/await; giữ nguyên Target Framework của Bai7.
+- Backend dùng ASP.NET Core Web API, Entity Framework Core và SQLite.
+- API cục bộ dùng JWT Bearer, HTTPS localhost và Swagger/OpenAPI.
+- Giữ DemoFoodService; không làm hỏng hoặc tự động chuyển Client sang dữ liệu demo khi API lỗi.
+- Không dùng Docker, microservices, database/server thay thế khác hoặc kiến trúc phức tạp.
+- Chỉ công bố endpoint và schema do dự án thực sự triển khai; cập nhật docs/api-reference.md và đặc tả OpenAPI khi phù hợp.
 
 # Coding Conventions
 
@@ -45,6 +40,10 @@
 - Hỗ trợ tiếng Việt có dấu.
 - Xử lý lỗi mạng, lỗi xác thực và dữ liệu đầu vào không hợp lệ.
 - Không hardcode mật khẩu, access token hoặc thông tin tài khoản.
+- Không lưu mật khẩu dạng thuần văn bản; không trả PasswordHash cho Client.
+- Xác thực JWT về chữ ký, issuer, audience và thời hạn; chỉ lấy UserId từ claim đã xác thực.
+- Giữ xác minh chứng chỉ HTTPS; chỉ cho chủ sở hữu xóa món ăn.
+- SQLite chứa dữ liệu cá nhân phải nằm ngoài source control; không commit database.
 - Không ghi thông tin xác thực nhạy cảm vào log hoặc Git.
 
 # Workflow
